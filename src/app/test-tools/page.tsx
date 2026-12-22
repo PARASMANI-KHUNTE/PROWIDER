@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useCallback, FormEvent } from "react";
 
@@ -149,98 +149,100 @@ export default function TestToolsPage() {
 
   if (!authed) {
     return (
-      <div className="mx-auto max-w-md py-10">
-        <h1 className="text-2xl font-bold text-slate-900">Test Tools (Protected)</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Enter the admin password to access concurrency, webhook, retry, and reset controls.
-        </p>
-        <form
-          onSubmit={handleLogin}
-          className="mt-6 space-y-4 rounded-lg border border-slate-200 bg-white p-6"
-        >
-          <input
-            type="password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Admin password"
-            className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-          />
+      <div className="mx-auto max-w-md py-4 sm:py-6">
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <h1 className="text-2xl font-bold text-slate-900">Test tools</h1>
+          <p className="mt-2 text-sm leading-6 text-slate-600">
+            Enter the admin password to access concurrency, webhook, retry, and reset controls.
+          </p>
+          <form onSubmit={handleLogin} className="mt-6 space-y-4">
+            <label className="block">
+              <span className="block text-sm font-medium text-slate-700">Admin password</span>
+              <input
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Admin password"
+                className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-200"
+              />
+            </label>
+            <button
+              type="submit"
+              disabled={busy}
+              className="w-full rounded-md bg-slate-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50 transition-colors"
+            >
+              {busy ? "Signing in..." : "Sign in"}
+            </button>
+          </form>
           <button
-            type="submit"
-            disabled={busy}
-            className="w-full rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
+            type="button"
+            onClick={refreshState}
+            className="mt-4 text-sm text-slate-600 underline underline-offset-2 hover:text-slate-900"
           >
-            {busy ? "Signing in..." : "Sign In"}
+            Check existing session
           </button>
-        </form>
-        <button
-          type="button"
-          onClick={refreshState}
-          className="mt-3 text-xs text-slate-600 underline"
-        >
-          Check existing session
-        </button>
+        </div>
       </div>
     );
   }
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Test Tools</h1>
-          <p className="text-sm text-slate-600">
-            Version: {state?.appState.version ?? 0} · Fail Notifications:{" "}
-            <strong>{state?.appState.failNotifications ? "ON" : "OFF"}</strong>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Test tools</h1>
+          <p className="mt-1 text-sm text-slate-600">
+            Version: {state?.appState.version ?? 0} · Fail notifications:{" "}
+            <strong className="font-semibold text-slate-900">{state?.appState.failNotifications ? "ON" : "OFF"}</strong>
           </p>
         </div>
         <button
           type="button"
           onClick={refreshState}
-          className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm hover:bg-slate-50"
+          className="inline-flex items-center justify-center self-start rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors"
         >
-          Refresh State
+          Refresh state
         </button>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <div className="rounded-lg border border-slate-200 bg-white p-4">
-          <h2 className="font-semibold text-slate-900">Lead Generation</h2>
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h2 className="font-semibold text-slate-900">Lead generation</h2>
           <div className="mt-3 flex flex-wrap gap-2">
             <button
               disabled={busy}
               onClick={() => callApi("/api/test/leads", "POST", {})}
-              className="rounded bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-50"
+              className="rounded-md bg-slate-900 px-3 py-2 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-50 transition-colors"
             >
-              1 Test Lead
+              1 test lead
             </button>
             <button
               disabled={busy}
               onClick={() => fireConcurrentLeads(10)}
-              className="rounded bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-50"
+              className="rounded-md bg-slate-900 px-3 py-2 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-50 transition-colors"
             >
-              10 Concurrent Leads
+              10 concurrent leads
             </button>
             <button
               disabled={busy}
               onClick={() => fireConcurrentLeads(20)}
-              className="rounded bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-50"
+              className="rounded-md bg-slate-900 px-3 py-2 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-50 transition-colors"
             >
-              20 Concurrent Leads
+              20 concurrent leads
             </button>
           </div>
         </div>
 
-        <div className="rounded-lg border border-slate-200 bg-white p-4">
-          <h2 className="font-semibold text-slate-900">Payment Webhooks</h2>
-          <div className="mt-2 flex items-center gap-2 text-xs">
-            <label htmlFor="pay-provider">Provider:</label>
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h2 className="font-semibold text-slate-900">Payment webhooks</h2>
+          <div className="mt-3 flex items-center gap-2 text-sm">
+            <label htmlFor="pay-provider" className="text-slate-600">Provider:</label>
             <select
               id="pay-provider"
               value={selectedProvider}
               onChange={(e) => setSelectedProvider(Number(e.target.value))}
-              className="rounded border border-slate-300 px-2 py-1"
+              className="rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm text-slate-900 focus:border-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-200"
             >
               {[1, 2, 3, 4, 5, 6, 7, 8].map((id) => (
                 <option key={id} value={id}>
@@ -260,7 +262,7 @@ export default function TestToolsPage() {
                     scenario,
                   })
                 }
-                className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-50"
+                className="rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-50 transition-colors"
               >
                 {scenario}
               </button>
@@ -268,22 +270,22 @@ export default function TestToolsPage() {
           </div>
         </div>
 
-        <div className="rounded-lg border border-slate-200 bg-white p-4">
-          <h2 className="font-semibold text-slate-900">Retries & Settings</h2>
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h2 className="font-semibold text-slate-900">Retries &amp; settings</h2>
           <div className="mt-3 flex flex-wrap gap-2">
             <button
               disabled={busy}
               onClick={() => callApi("/api/test/retry-allocations", "POST")}
-              className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium hover:bg-slate-50 disabled:opacity-50"
+              className="rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-50 transition-colors"
             >
-              Retry Pending Leads ({state?.pendingLeads.length ?? 0})
+              Retry pending leads ({state?.pendingLeads.length ?? 0})
             </button>
             <button
               disabled={busy}
               onClick={() => callApi("/api/test/retry-notifications", "POST")}
-              className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium hover:bg-slate-50 disabled:opacity-50"
+              className="rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-50 transition-colors"
             >
-              Retry Notifications ({state?.failedNotifications.length ?? 0})
+              Retry notifications ({state?.failedNotifications.length ?? 0})
             </button>
             <button
               disabled={busy}
@@ -292,22 +294,22 @@ export default function TestToolsPage() {
                   failNotifications: !(state?.appState.failNotifications ?? false),
                 })
               }
-              className="rounded border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-800 hover:bg-amber-100 disabled:opacity-50"
+              className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900 hover:bg-amber-100 disabled:opacity-50 transition-colors"
             >
-              Toggle Fail Notifications
+              Toggle fail notifications
             </button>
           </div>
         </div>
 
-        <div className="rounded-lg border border-red-200 bg-red-50/40 p-4">
-          <h2 className="font-semibold text-red-900">Danger Zone</h2>
+        <div className="rounded-2xl border border-red-200 bg-red-50/50 p-5 shadow-sm">
+          <h2 className="font-semibold text-red-900">Danger zone</h2>
           <div className="mt-3 flex flex-wrap gap-2">
             <button
               disabled={busy}
               onClick={() => callApi("/api/test/reset", "POST", { confirm: "RESET" })}
-              className="rounded bg-red-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-red-700 disabled:opacity-50"
+              className="rounded-md bg-red-600 px-3 py-2 text-xs font-medium text-white hover:bg-red-700 disabled:opacity-50 transition-colors"
             >
-              Reset All Demo Data
+              Reset all demo data
             </button>
             <button
               type="button"
@@ -315,38 +317,36 @@ export default function TestToolsPage() {
                 setLogs([]);
                 setBatchSummary([]);
               }}
-              className="rounded border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium hover:bg-slate-50"
+              className="rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800 hover:bg-slate-50 transition-colors"
             >
-              Clear Logs
+              Clear logs
             </button>
           </div>
         </div>
       </div>
 
       {state && (
-        <div className="rounded-lg border border-slate-200 bg-white p-4">
-          <h2 className="font-semibold text-slate-900">Provider Quotas & Active Toggles</h2>
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h2 className="font-semibold text-slate-900">Provider quotas &amp; active toggles</h2>
           <div className="mt-3 overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table className="w-full min-w-[560px] text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-200 text-slate-500">
-                  <th className="py-1.5 pr-3">Provider</th>
-                  <th className="py-1.5 pr-3">Used / Quota</th>
-                  <th className="py-1.5 pr-3">Subscription</th>
-                  <th className="py-1.5 pr-3">Status</th>
-                  <th className="py-1.5">Action</th>
+                  <th className="py-2 pr-3 font-medium">Provider</th>
+                  <th className="py-2 pr-3 font-medium">Used / quota</th>
+                  <th className="py-2 pr-3 font-medium">Subscription</th>
+                  <th className="py-2 pr-3 font-medium">Status</th>
+                  <th className="py-2 font-medium">Action</th>
                 </tr>
               </thead>
               <tbody>
                 {state.providers.map((p) => (
-                  <tr key={p.id} className="border-b border-slate-100">
-                    <td className="py-1.5 pr-3 font-medium">{p.name}</td>
-                    <td className="py-1.5 pr-3">
-                      {p.usedInPeriod} / {p.monthlyQuota}
-                    </td>
-                    <td className="py-1.5 pr-3">{p.subscription}</td>
-                    <td className="py-1.5 pr-3">{p.isActive ? "Active" : "Inactive"}</td>
-                    <td className="py-1.5">
+                  <tr key={p.id} className="border-b border-slate-100 last:border-0">
+                    <td className="py-2 pr-3 font-medium text-slate-900">{p.name}</td>
+                    <td className="py-2 pr-3 text-slate-700">{p.usedInPeriod} / {p.monthlyQuota}</td>
+                    <td className="py-2 pr-3 text-slate-700">{p.subscription}</td>
+                    <td className="py-2 pr-3 text-slate-700">{p.isActive ? "Active" : "Inactive"}</td>
+                    <td className="py-2">
                       <button
                         disabled={busy}
                         onClick={() =>
@@ -355,7 +355,7 @@ export default function TestToolsPage() {
                             isActive: !p.isActive,
                           })
                         }
-                        className="rounded border border-slate-300 px-2 py-0.5 hover:bg-slate-50"
+                        className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 transition-colors"
                       >
                         {p.isActive ? "Deactivate" : "Activate"}
                       </button>
@@ -369,27 +369,27 @@ export default function TestToolsPage() {
       )}
 
       {batchSummary.length > 0 && (
-        <div className="rounded-lg border border-slate-200 bg-white p-4">
-          <h2 className="font-semibold text-slate-900">Last Batch Results</h2>
-          <div className="mt-2 max-h-60 overflow-auto text-xs">
-            <table className="w-full text-left">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h2 className="font-semibold text-slate-900">Last batch results</h2>
+          <div className="mt-3 max-h-60 overflow-auto">
+            <table className="w-full min-w-[480px] text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-200 text-slate-500">
-                  <th className="py-1 pr-3">Phone</th>
-                  <th className="py-1 pr-3">Service</th>
-                  <th className="py-1 pr-3">HTTP</th>
-                  <th className="py-1 pr-3">Status</th>
-                  <th className="py-1">Providers</th>
+                  <th className="py-2 pr-3 font-medium">Phone</th>
+                  <th className="py-2 pr-3 font-medium">Service</th>
+                  <th className="py-2 pr-3 font-medium">HTTP</th>
+                  <th className="py-2 pr-3 font-medium">Status</th>
+                  <th className="py-2 font-medium">Providers</th>
                 </tr>
               </thead>
               <tbody>
                 {batchSummary.map((r, i) => (
-                  <tr key={i} className="border-b border-slate-100">
-                    <td className="py-1 pr-3">{r.phone}</td>
-                    <td className="py-1 pr-3">S{r.serviceId}</td>
-                    <td className="py-1 pr-3">{r.status}</td>
-                    <td className="py-1 pr-3">{r.leadStatus ?? "ERROR"}</td>
-                    <td className="py-1">{r.providers?.join(", ") ?? "—"}</td>
+                  <tr key={i} className="border-b border-slate-100 last:border-0">
+                    <td className="py-2 pr-3 text-slate-700">{r.phone}</td>
+                    <td className="py-2 pr-3 text-slate-700">S{r.serviceId}</td>
+                    <td className="py-2 pr-3 text-slate-700">{r.status}</td>
+                    <td className="py-2 pr-3 text-slate-700">{r.leadStatus ?? "ERROR"}</td>
+                    <td className="py-2 text-slate-700">{r.providers?.join(", ") ?? "—"}</td>
                   </tr>
                 ))}
               </tbody>
@@ -398,21 +398,21 @@ export default function TestToolsPage() {
         </div>
       )}
 
-      <div className="rounded-lg border border-slate-200 bg-white p-4">
-        <h2 className="font-semibold text-slate-900">Result Log</h2>
-        <div className="mt-2 max-h-80 space-y-2 overflow-auto">
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h2 className="font-semibold text-slate-900">Result log</h2>
+        <div className="mt-3 max-h-80 space-y-2 overflow-auto">
           {logs.length === 0 ? (
-            <p className="text-xs text-slate-400">No actions run yet.</p>
+            <p className="text-sm text-slate-500">No actions run yet.</p>
           ) : (
             logs.map((l) => (
-              <div key={l.id} className="rounded bg-slate-50 p-2 text-xs">
-                <div className="flex justify-between font-medium">
-                  <span>
+              <div key={l.id} className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2 font-medium">
+                  <span className="text-slate-900">
                     {l.action} → HTTP {l.status}
                   </span>
-                  <span className="text-slate-400">{l.at}</span>
+                  <span className="text-slate-500">{l.at}</span>
                 </div>
-                <pre className="mt-1 overflow-x-auto text-[11px] text-slate-700">
+                <pre className="mt-2 overflow-x-auto whitespace-pre-wrap break-words text-[11px] text-slate-700">
                   {JSON.stringify(l.body, null, 2)}
                 </pre>
               </div>

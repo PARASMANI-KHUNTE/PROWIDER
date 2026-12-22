@@ -56,136 +56,138 @@ export default function RequestServicePage() {
   }
 
   return (
-    <div className="mx-auto max-w-xl">
-      <h1 className="text-2xl font-bold text-slate-900">Request a Service</h1>
-      <p className="mt-1 text-sm text-slate-600">
-        Submit your enquiry and we will automatically assign it to 3 eligible providers.
-      </p>
+    <div className="mx-auto max-w-xl py-4 sm:py-6">
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h1 className="text-2xl font-bold text-slate-900">Request a service</h1>
+        <p className="mt-2 text-sm leading-6 text-slate-600">
+          Submit your enquiry and we will automatically assign it to 3 eligible providers.
+        </p>
 
-      <form
-        onSubmit={handleSubmit}
-        className="mt-6 space-y-4 rounded-lg border border-slate-200 bg-white p-6"
-      >
-        <div>
-          <label htmlFor="name" className="block text-sm font-medium text-slate-700">
-            Full Name
-          </label>
-          <input
-            id="name"
-            type="text"
-            required
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Asha Rao"
-            className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-slate-500 focus:outline-none"
-          />
-        </div>
-
-        <div>
-          <label htmlFor="phone" className="block text-sm font-medium text-slate-700">
-            Mobile Number
-          </label>
-          <input
-            id="phone"
-            type="tel"
-            required
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            placeholder="9876543210"
-            className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-slate-500 focus:outline-none"
-          />
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor="city" className="block text-sm font-medium text-slate-700">
-              City
-            </label>
-            <input
-              id="city"
-              type="text"
-              required
-              value={city}
-              onChange={(e) => setCity(e.target.value)}
-              placeholder="Bengaluru"
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-slate-500 focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="serviceId" className="block text-sm font-medium text-slate-700">
-              Service Type
-            </label>
-            <select
-              id="serviceId"
-              value={serviceId}
-              onChange={(e) => setServiceId(e.target.value)}
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-slate-500 focus:outline-none"
-            >
-              <option value="1">Service 1</option>
-              <option value="2">Service 2</option>
-              <option value="3">Service 3</option>
-            </select>
-          </div>
-        </div>
-
-        <div>
-          <label htmlFor="description" className="block text-sm font-medium text-slate-700">
-            Description
-          </label>
-          <textarea
-            id="description"
-            rows={4}
-            required
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="Describe your service requirement (at least 10 characters)..."
-            className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-slate-500 focus:outline-none"
-          />
-        </div>
-
-        {error && (
-          <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-            {error}
-          </div>
-        )}
-
-        {result && (
-          <div
-            className={`rounded-md border px-3 py-3 text-sm ${
-              result.status === "ALLOCATED"
-                ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                : "border-amber-200 bg-amber-50 text-amber-800"
-            }`}
+          <form
+            onSubmit={handleSubmit}
+            className="space-y-4"
           >
-            {result.status === "ALLOCATED" ? (
-              <>
-                <p className="font-medium">Request allocated!</p>
-                <p className="mt-1">
-                  Lead ID: <code>{result.id}</code> — Assigned to Providers:{" "}
-                  <strong>{result.providerIds.join(", ")}</strong>
-                </p>
-              </>
-            ) : (
-              <>
-                <p className="font-medium">Request saved as PENDING</p>
-                <p className="mt-1">
-                  Lead ID: <code>{result.id}</code> — Reason:{" "}
-                  {result.pendingReason ?? "Waiting for eligible providers"}
-                </p>
-              </>
-            )}
-          </div>
-        )}
+            <div>
+              <label htmlFor="name" className="block text-sm font-medium text-slate-700">
+                Full Name
+              </label>
+              <input
+                id="name"
+                type="text"
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Asha Rao"
+                className="w-full rounded-md border border-slate-300 px-3 py-2.5 text-sm focus:border-slate-500 focus:outline-none transition"
+              />
+            </div>
 
-        <button
-          type="submit"
-          disabled={submitting}
-          className="w-full rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
-        >
-          {submitting ? "Submitting..." : "Submit Request"}
-        </button>
-      </form>
-    </div>
+            <div>
+              <label htmlFor="phone" className="block text-sm font-medium text-slate-700">
+                Mobile Number
+              </label>
+              <input
+                id="phone"
+                type="tel"
+                required
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="9876543210"
+                className="w-full rounded-md border border-slate-300 px-3 py-2.5 text-sm focus:border-slate-500 focus:outline-none transition"
+              />
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="city" className="block text-sm font-medium text-slate-700">
+                  City
+                </label>
+                <input
+                  id="city"
+                  type="text"
+                  required
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                  placeholder="Bengaluru"
+                  className="w-full rounded-md border border-slate-300 px-3 py-2.5 text-sm focus:border-slate-500 focus:outline-none transition"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="serviceId" className="block text-sm font-medium text-slate-700">
+                  Service Type
+                </label>
+                <select
+                  id="serviceId"
+                  value={serviceId}
+                  onChange={(e) => setServiceId(e.target.value)}
+                  className="w-full rounded-md border border-slate-300 px-3 py-2.5 text-sm focus:border-slate-500 focus:outline-none transition"
+                >
+                  <option value="1">Service 1</option>
+                  <option value="2">Service 2</option>
+                  <option value="3">Service 3</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="description" className="block text-sm font-medium text-slate-700">
+                Description
+              </label>
+              <textarea
+                id="description"
+                rows={4}
+                required
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Describe your service requirement (at least 10 characters)..."
+                className="w-full rounded-md border border-slate-300 px-3 py-2.5 text-sm focus:border-slate-500 focus:outline-none transition resize-y"
+              />
+            </div>
+
+            {error && (
+              <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+                {error}
+              </div>
+            )}
+
+            {result && (
+              <div
+                className={`rounded-md border px-3 py-3 text-sm ${
+                  result.status === "ALLOCATED"
+                    ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                    : "border-amber-200 bg-amber-50 text-amber-800"
+                }`}
+              >
+                {result.status === "ALLOCATED" ? (
+                  <>
+                    <p className="font-medium">Request allocated!</p>
+                    <p className="mt-1">
+                      Lead ID: <code>{result.id}</code> — Assigned to Providers:{" "}
+                      <strong>{result.providerIds.join(", ")}</strong>
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p className="font-medium">Request saved as PENDING</p>
+                    <p className="mt-1">
+                      Lead ID: <code>{result.id}</code> — Reason:{" "}
+                      {result.pendingReason ?? "Waiting for eligible providers"}
+                    </p>
+                  </>
+                )}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="w-full rounded-md bg-slate-900 px-4 py-3 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50 transition-colors"
+            >
+              {submitting ? "Submitting..." : "Submit Request"}
+            </button>
+          </form>
+        </div>
+      </div>
   );
 }
