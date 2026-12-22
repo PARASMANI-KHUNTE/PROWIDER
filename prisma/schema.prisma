@@ -7,3 +7,152 @@ datasource db {
   url       = env("DATABASE_URL")
   directUrl = env("DIRECT_URL")
 }
+
+enum LeadStatus {
+  PENDING
+  ALLOCATED
+}
+
+enum RuleType {
+  MANDATORY
+  POOL
+}
+
+enum NotifStatus {
+  PENDING
+  SENDING
+  SENT
+  FAILED
+}
+
+enum PayStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+}
+
+enum SubStatus {
+  INACTIVE
+  ACTIVE
+}
+
+model Service {
+  id       Int              @id
+  name     String
+  offers   ProviderService[]
+  rules    AllocationRule[]
+  leads    Lead[]
+  rotation RotationState?
+}
+
+model Provider {
+  id           Int              @id
+  name         String
+  monthlyQuota Int              @default(10)
+  usedInPeriod Int              @default(0)
+  periodKey    String
+  isActive     Boolean          @default(true)
+  subscription SubStatus        @default(INACTIVE)
+  offers       ProviderService[]
+  rules        AllocationRule[]
+  assignments  LeadAssignment[]
+  payments     Payment[]
+}
+
+model ProviderService {
+  providerId Int
+  serviceId  Int
+  provider   Provider @relation(fields: [providerId], references: [id])
+  service    Service  @relation(fields: [serviceId], references: [id])
+
+  @@id([providerId, serviceId])
+}
+
+model AllocationRule {
+  serviceId  Int
+  providerId Int
+  type       RuleType
+  position   Int
+  service    Service  @relation(fields: [serviceId], references: [id])
+  provider   Provider @relation(fields: [providerId], references: [id])
+
+  @@id([serviceId, providerId])
+}
+
+model RotationState {
+  serviceId    Int     @id
+  lastPosition Int     @default(-1)
+  service      Service @relation(fields: [serviceId], references: [id])
+}
+
+model Lead {
+  id            String           @id @default(cuid())
+  name          String
+  phone         String
+  city          String
+  serviceId     Int
+  description   String
+  status        LeadStatus       @default(PENDING)
+  pendingReason String?
+  createdAt     DateTime         @default(now())
+  service       Service          @relation(fields: [serviceId], references: [id])
+  assignments   LeadAssignment[]
+
+  @@unique([phone, serviceId])
+  @@index([status, createdAt])
+}
+
+model LeadAssignment {
+  id           String        @id @default(cuid())
+  leadId       String
+  providerId   Int
+  assignedAt   DateTime      @default(now())
+  lead         Lead          @relation(fields: [leadId], references: [id])
+  provider     Provider      @relation(fields: [providerId], references: [id])
+  notification Notification?
+
+  @@unique([leadId, providerId])
+  @@index([providerId, assignedAt])
+}
+
+model Notification {
+  id           String         @id @default(cuid())
+  assignmentId String         @unique
+  status       NotifStatus    @default(PENDING)
+  attempts     Int            @default(0)
+  lastError    String?
+  updatedAt    DateTime       @updatedAt
+  assignment   LeadAssignment @relation(fields: [assignmentId], references: [id])
+}
+
+model Payment {
+  id         String         @id @default(cuid())
+  providerId Int
+  status     PayStatus      @default(PENDING)
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+  provider   Provider       @relation(fields: [providerId], references: [id])
+  events     PaymentEvent[]
+}
+
+model PaymentEvent {
+  eventId    String   @id
+  paymentId  String
+  type       String
+  outcome    String
+  payload    Json
+  receivedAt DateTime @default(now())
+  payment    Payment  @relation(fields: [paymentId], references: [id])
+}
+
+model WebhookRejection {
+  id         String   @id @default(cuid())
+  reason     String
+  receivedAt DateTime @default(now())
+}
+
+model AppState {
+  id                Int     @id @default(1)
+  version           Int     @default(0)
+  failNotifications Boolean @default(false)
+}
