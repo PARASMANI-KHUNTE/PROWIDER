@@ -3,8 +3,6 @@ import { LeadStatus, NotifStatus } from "@prisma/client";
 import { isAdminAuthenticated } from "@/lib/auth";
 import { db } from "@/lib/db";
 
-export const dynamic = "force-dynamic";
-
 export async function GET() {
   if (!(await isAdminAuthenticated())) {
     return NextResponse.json(

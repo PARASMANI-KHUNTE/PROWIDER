@@ -2,8 +2,6 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { currentPeriodKey } from "@/lib/period";
 
-export const dynamic = "force-dynamic";
-
 export async function GET() {
   try {
     const period = currentPeriodKey("Asia/Kolkata");

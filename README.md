@@ -1,36 +1,91 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Prowider Mini: Lead Generation and Automatic Distribution
 
-## Getting Started
+Customers submit service enquiries. Each enquiry is automatically assigned to exactly 3 of 8 providers using database-backed mandatory rules, persistent round-robin rotation, monthly quotas, a PostgreSQL advisory lock, an outbox notification table, SSE live dashboard updates, and HMAC-verified subscription payment webhooks.
 
-First, run the development server:
+## 1. Live URL & Test Access
+- Live URL: _deploy to Vercel (`sin1`) and add URL here_
+- Admin Password for `/test-tools`: set via `ADMIN_PASSWORD` environment variable.
 
+## 2. Local Installation
 ```bash
+npm install
+cp .env.example .env
+# Fill in DATABASE_URL, DIRECT_URL, WEBHOOK_SECRET, ADMIN_PASSWORD, SESSION_SECRET
+npx prisma generate
+npx prisma migrate deploy
+npm run db:seed
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Run unit tests:
+```bash
+npm test
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Run concurrency tests (T1–T6):
+```bash
+BASE_URL=http://localhost:3000 ADMIN_PASSWORD=your-password npx tsx scripts/concurrency-test.ts
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 3. Database Setup & Deployment
+- Create a Neon PostgreSQL database (Singapore `ap-southeast-1`).
+- Use Neon's pooled URL in `DATABASE_URL` (`?sslmode=require&pgbouncer=true&connection_limit=5&pool_timeout=20`) and direct URL in `DIRECT_URL`.
+- Add the `CHECK` constraint from Section 3.2 of `PROWIDER_BUILD_SPEC.md` in your initial migration:
+  ```sql
+  ALTER TABLE "Provider" ADD CONSTRAINT provider_quota_check
+    CHECK ("usedInPeriod" >= 0 AND "usedInPeriod" <= "monthlyQuota");
+  ```
+- Vercel build command: `prisma generate && prisma migrate deploy && next build` (run `npm run db:seed` once manually).
 
-## Learn More
+## 4. API Documentation
+| Method & Path | Auth | Purpose |
+|---|---|---|
+| `POST /api/leads` | public | Validate, save, and allocate a lead (`201`, `400`, `409`, `503`) |
+| `GET /api/dashboard` | public | Return all 8 provider summaries & quota state |
+| `GET /api/providers/:id/leads` | public | Paginated leads (`search`, `serviceId`, `page`, `pageSize<=50`) |
+| `GET /api/stream` | public | Server-Sent Events (`open`, `change`, heartbeat) |
+| `POST /api/admin/login` | public | Set signed httpOnly admin session cookie (2h) |
+| `POST /api/subscribe` | admin | Create a `PENDING` payment |
+| `POST /api/webhook/payment-success` | HMAC | Verify signature, idempotently apply `payment.success`/`payment.failed` |
+| `POST /api/test/leads` | admin | Create one random test lead |
+| `POST /api/test/payment` | admin | Run `success`, `failure`, `duplicate`, or `bad-signature` webhook scenario |
+| `GET /api/test/state` | admin | Quotas, pending leads, failed notifications, payment events |
+| `POST /api/test/retry-allocations` | admin | Retry `PENDING` leads oldest-first |
+| `POST /api/test/retry-notifications` | admin | Retry `PENDING`, `FAILED`, and stale `SENDING` notifications |
+| `POST /api/test/settings` | admin | Toggle notification failure or provider `isActive` |
+| `POST /api/test/reset` | admin | Delete leads/payments/logs and zero usage/rotation (`{"confirm":"RESET"}`) |
 
-To learn more about Next.js, take a look at the following resources:
+## 5. Database Design
+```mermaid
+erDiagram
+  Service ||--o{ ProviderService : offers
+  Provider ||--o{ ProviderService : offers
+  Service ||--o{ AllocationRule : rules
+  Provider ||--o{ AllocationRule : rules
+  Service ||--|| RotationState : rotation
+  Service ||--o{ Lead : leads
+  Lead ||--o{ LeadAssignment : assignments
+  Provider ||--o{ LeadAssignment : assignments
+  LeadAssignment ||--o| Notification : notification
+  Provider ||--o{ Payment : payments
+  Payment ||--o{ PaymentEvent : events
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 6. Lead Distribution & Concurrency
+- All writers of `Provider`, `RotationState`, or `LeadAssignment` acquire a single transaction-scoped PostgreSQL advisory lock (`pg_advisory_xact_lock(727001)`).
+- Each lead insert, mandatory-provider check, circular round-robin pool selection, assignment creation, notification outbox insert, quota increment, rotation advance, and `AppState.version` bump happen inside one atomic transaction.
+- Notifications are dispatched *after* commit via Next.js `after()` using an atomic claim (`UPDATE ... WHERE status IN ('PENDING','FAILED') OR stale SENDING`). Delivery is **at-least-once**.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 7. Webhook Security & Duplicate Prevention
+- Signature: `HMAC_SHA256(WEBHOOK_SECRET, timestamp + "." + rawBody)` checked against the raw request body before JSON parsing.
+- Constant-time comparison (`crypto.timingSafeEqual`) and 5-minute timestamp window (`x-webhook-timestamp`). Rejections are logged in `WebhookRejection`.
+- `PaymentEvent.eventId` is a primary key inserted with `ON CONFLICT DO NOTHING`, and `Payment` is updated only when `status = 'PENDING'`.
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 8. Assumptions, Trade-offs & Known Limits
+1. The quota period is a calendar month in `Asia/Kolkata`. A successful payment also resets usage to 0 within the current month.
+2. `/api/webhook/payment-success` handles both `payment.success` and `payment.failed`, distinguished by the `type` field.
+3. An inactive subscription does not block lead delivery. Only `isActive = false` and exhausted quota do.
+4. The dashboard is public for testing; use fake data only.
+5. Email is simulated by a mock sender with a failure switch.
+6. Pending leads are retried manually from `/test-tools`.
+7. Trade-off: a single global advisory lock serializes allocation cleanly without deadlocks. At higher scale, replace it with per-provider row locks acquired in ascending ID order.
